@@ -34,7 +34,9 @@ const TOKEN = process.env.BOT_TOKEN;
 if (!TOKEN) throw new Error('BOT_TOKEN не задан. Скопируйте .env.example в .env.');
 
 const PORT = Number(process.env.PORT || 10000);
-const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
+// На Render RENDER_EXTERNAL_URL всегда указывает на реальный адрес сервиса —
+// он надёжнее ручного PUBLIC_URL (иначе вебхук может уйти на старый домен).
+const PUBLIC_URL = (process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const BOT_USERNAME = process.env.BOT_USERNAME || 'crown_sky_bot';
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
 const SET_WEBHOOK = String(process.env.SET_WEBHOOK || 'true').toLowerCase() === 'true';
@@ -227,8 +229,61 @@ bot.command('help', async ctx => {
   );
 });
 
+// ADMIN_IDS может содержать числовые ID и/или @username.
+function isAdminUser(user) {
+  if (!user) return false;
+  const id = String(user.id ?? '');
+  const username = String(user.username || '').replace(/^@/, '').toLowerCase();
+  for (const entry of ADMIN_IDS) {
+    const clean = entry.replace(/^@/, '');
+    if (/^-?\d+$/.test(clean) && clean === id) return true;
+    if (username && clean.toLowerCase() === username) return true;
+  }
+  return false;
+}
+
+function adminRecipients() {
+  return [...ADMIN_IDS].map(entry =>
+    /^-?\d+$/.test(entry) ? Number(entry) : (entry.startsWith('@') ? entry : '@' + entry)
+  );
+}
+
+async function getTargetGroup() {
+  return await getSetting('group_chat_id').catch(() => null) || GROUP_CHAT_ID;
+}
+
+async function isChatAdmin(chatId, userId) {
+  if (!chatId || !userId) return false;
+  try {
+    const member = await bot.api.getChatMember(chatId, userId);
+    return member.status === 'creator' || member.status === 'administrator';
+  } catch {
+    return false;
+  }
+}
+
+// Админ — это ADMIN_IDS или администратор подключённой группы/канала.
+// Так /post продолжит работать, даже если ADMIN_IDS не настроен.
+async function canPost(ctx) {
+  if (isAdminUser(ctx.from)) return true;
+  const targetGroup = await getTargetGroup();
+  return targetGroup ? isChatAdmin(targetGroup, ctx.from?.id) : false;
+}
+
+async function canConnect(ctx) {
+  if (await canPost(ctx)) return true;
+  // Подключить можно только ту группу, в которой сам отправитель — администратор.
+  return isGroupChat(ctx.chat?.id) && isChatAdmin(ctx.chat.id, ctx.from?.id);
+}
+
+function noRightsText(ctx) {
+  return '⛔ Недостаточно прав.\n\n' +
+    `Ваш Telegram ID: <code>${escapeHtml(ctx.from?.id ?? '')}</code>\n` +
+    'Добавьте его в переменную <code>ADMIN_IDS</code> на Render или отправьте /connect в группе, где вы администратор.';
+}
+
 bot.command('news_add', async ctx => {
-  if (!ADMIN_IDS.has(String(ctx.from.id))) {
+  if (!await canPost(ctx)) {
     await ctx.reply('⛔ Недостаточно прав.');
     return;
   }
@@ -276,12 +331,12 @@ bot.command('top', async ctx => {
 
 // Подключить группу: отправить /connect прямо в нужной группе
 bot.command('connect', async ctx => {
-  if (!ADMIN_IDS.has(String(ctx.from.id))) {
+  if (!await canConnect(ctx)) {
     await ctx.reply('⛔ Недостаточно прав.');
     return;
   }
   if (ctx.chat?.type === 'private') {
-    const current = await getSetting('group_chat_id').catch(() => null) || GROUP_CHAT_ID;
+    const current = await getTargetGroup();
     await ctx.reply(
       current
         ? `Текущая группа для постов: <code>${escapeHtml(String(current))}</code>\nОтправьте /connect в нужной группе, чтобы изменить.`
@@ -300,27 +355,28 @@ bot.command('connect', async ctx => {
 
 // Общая публикация поста
 async function publishPost(ctx, text, photo) {
-  if (!ADMIN_IDS.has(String(ctx.from.id))) {
-    await ctx.reply('⛔ Недостаточно прав.');
+  if (!await canPost(ctx)) {
+    await ctx.reply(noRightsText(ctx), { parse_mode: 'HTML' });
     return;
   }
   if (!text && !photo) {
     await ctx.reply('Формат: /post Текст поста — или отправьте фото с подписью /post Текст');
     return;
   }
-  // Telegram не даёт подпись к фото длиннее 1024 символов
-  const safeText = escapeHtml(text.slice(0, 1000));
+  // Telegram: 4096 символов для текста и 1024 для подписи к фото
+  const limit = photo ? 1024 : 4096;
+  const safeText = escapeHtml(text.slice(0, limit));
   const sent = [];
-  for (const id of ADMIN_IDS) {
+  for (const id of adminRecipients()) {
     try {
-      await sendPost(Number(id) || id, safeText, photo);
+      await sendPost(id, safeText, photo);
       sent.push('личный чат');
     } catch (err) {
       console.warn('⚠️ Не удалось отправить в личный чат ' + id + ':', err.message);
       sent.push('ошибка личного чата');
     }
   }
-  const targetGroup = await getSetting('group_chat_id').catch(() => null) || GROUP_CHAT_ID;
+  const targetGroup = await getTargetGroup();
   if (targetGroup) {
     try {
       await sendPost(targetGroup, safeText, photo);
@@ -336,19 +392,22 @@ async function publishPost(ctx, text, photo) {
   await ctx.reply('✅ Пост опубликован: ' + sent.join(', '));
 }
 
-// Текстовый пост: /post Текст
+function photoFromMessage(msg) {
+  return msg?.photo?.length ? msg.photo[msg.photo.length - 1].file_id : null;
+}
+
+// Пост: /post Текст или фото с подписью /post Текст
 bot.command('post', async ctx => {
-  if (ctx.msg?.photo?.length) return; // фото обрабатывается отдельным хендлером ниже
-  await publishPost(ctx, String(ctx.match || '').trim(), null);
+  const text = String(ctx.match || '').trim();
+  await publishPost(ctx, text, photoFromMessage(ctx.msg));
 });
 
-// Пост с фото: фото + подпись "/post Текст"
+// Фото с подписью «/post Текст» (в т.ч. /post@crown_sky_bot)
 bot.on('message:photo', async ctx => {
   const caption = String(ctx.msg?.caption || '').trim();
-  if (!/^\/post\b/i.test(caption)) return;
-  const text = caption.replace(/^\/post\s*/i, '').trim();
-  const photo = ctx.msg.photo[ctx.msg.photo.length - 1].file_id;
-  await publishPost(ctx, text, photo);
+  if (!/^\/post(?:@\w+)?\b/i.test(caption)) return;
+  const text = caption.replace(/^\/post(?:@\w+)?\s*/i, '').trim();
+  await publishPost(ctx, text, photoFromMessage(ctx.msg));
 });
 
 // ─── Inline-кнопки ──────────────────────────────────────────────
@@ -715,7 +774,9 @@ async function setupBotCommands() {
       { command: 'news_add', description: 'Добавить новость (админ)' }
     ], { scope: { type: 'all_private_chats' } });
     await bot.api.setMyCommands([
-      { command: 'start', description: '🚀 Открыть бета-тест: регистрация и сайт' }
+      { command: 'start', description: '🚀 Открыть бета-тест: регистрация и сайт' },
+      { command: 'post', description: 'Опубликовать пост (админ)' },
+      { command: 'connect', description: 'Подключить эту группу к постам (админ)' }
     ], { scope: { type: 'all_group_chats' } });
     console.log('✅ Команды бота обновлены');
   } catch (err) {
