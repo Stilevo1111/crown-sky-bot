@@ -112,6 +112,41 @@ function newsText(items) {
     .join('\n\n');
 }
 
+function newsCaption(n) {
+  const text = `✦ <b>${escapeHtml(n.title)}</b>\n${escapeHtml(n.body)}`;
+  return text.length > 1024 ? text.slice(0, 1020) + '…' : text;
+}
+
+function newsPhotoUrl(photoUrl) {
+  if (!photoUrl) return null;
+  if (/^https?:\/\//i.test(photoUrl)) return photoUrl;
+  return `${PUBLIC_URL || 'https://bot-2bdu.onrender.com'}${photoUrl}`;
+}
+
+// Новости в боте: карточки с картинкой отправляются фото с подписью, без неё — текстом.
+async function replyNews(ctx, items, kb) {
+  if (!items.length) {
+    await ctx.reply(newsText(items), { parse_mode: 'HTML', reply_markup: kb });
+    return;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const n = items[i];
+    const isLast = i === items.length - 1;
+    const opts = { parse_mode: 'HTML', ...(isLast && kb ? { reply_markup: kb } : {}) };
+    const photo = newsPhotoUrl(n.photo_url);
+    const caption = newsCaption(n);
+    if (photo) {
+      try {
+        await ctx.replyWithPhoto(photo, { ...opts, caption });
+        continue;
+      } catch (err) {
+        console.warn('⚠️ Не удалось отправить новость с фото:', err?.message);
+      }
+    }
+    await ctx.reply(caption, opts);
+  }
+}
+
 function postKeyboard(chatId) {
   const kb = new InlineKeyboard();
   if (isGroupChat(chatId)) return addBetaButtons(kb);
@@ -195,7 +230,7 @@ bot.command('news', async ctx => {
   const items = await getNews(3);
   const kb = new InlineKeyboard();
   addWebAppButton(kb, ctx.chat?.id, '📄 Все новости');
-  await ctx.reply(newsText(items), { parse_mode: 'HTML', reply_markup: kb });
+  await replyNews(ctx, items, kb);
 });
 
 bot.command('status', async ctx => {
@@ -481,7 +516,7 @@ bot.callbackQuery('news', async ctx => {
   await ctx.answerCallbackQuery();
   const kb = new InlineKeyboard();
   addWebAppButton(kb, ctx.chat?.id, '📄 Все новости');
-  await ctx.reply(newsText(await getNews(3)), { parse_mode: 'HTML', reply_markup: kb });
+  await replyNews(ctx, await getNews(3), kb);
 });
 
 bot.callbackQuery('status', async ctx => {
