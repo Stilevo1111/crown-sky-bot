@@ -6,7 +6,7 @@
 <title>Crown Sky — Новости неба</title>
 <script src="assets/config.js?v=3"></script>
 <script>window.CROWN_SKY_API = window.CROWN_SKY_API || 'https://bot-2bdu.onrender.com';</script>
-<meta name="description" content="Новости разработки Crown Sky: война за территорию, лабиринт облаков, нижний мир, смерч, новые мобы и обновлённое небо.">
+<meta name="description" content="Новости Crown Sky: война за территорию, новое небо, лабиринт облаков, нижний мир и смерч.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E👑%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,14 +81,10 @@ nav a:hover,nav a.active{opacity:1;color:var(--gold)}
 .news-body h2{color:var(--navy);font-size:clamp(1.45rem,3.1vw,1.9rem);line-height:1.2;margin-bottom:14px}
 .news-body p{font-size:1.02rem;line-height:1.72;color:#223b57;margin-bottom:14px}
 .news-body p:last-child{margin-bottom:0}
-.news-body p b{color:var(--navy);font-weight:800}
-.news-points{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px;margin:16px 0 2px}
-.news-points li{position:relative;padding-left:22px;font-size:.95rem;line-height:1.52;font-weight:700;color:#1d3a59}
+.news-points{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:16px 0 0}
+.news-points li{position:relative;padding-left:22px;font-size:.97rem;line-height:1.52;font-weight:700;color:#1d3a59}
 .news-points li::before{content:"✦";position:absolute;left:0;top:0;color:var(--gold2)}
-.news-inline{margin:18px 0 4px;border-radius:16px;overflow:hidden;border:1px solid #e1edf8;background:#f7fbff}
-.news-inline img{width:100%;height:auto}
-.news-inline figcaption{padding:10px 14px;font-size:.82rem;font-weight:700;color:#55708c}
-.news-foot{margin-top:16px;padding-top:14px;border-top:1px dashed #d7e6f4;font-size:.82rem;font-weight:700;color:#6a85a0}
+.news-foot{margin-top:18px;padding-top:14px;border-top:1px dashed #d7e6f4;font-size:.82rem;font-weight:700;color:#6a85a0}
 
 /* Призыв */
 .news-cta{margin:54px auto 0;max-width:920px;border-radius:26px;padding:34px 36px;
@@ -160,7 +156,7 @@ footer{background:var(--deep);color:#bcd9f2;padding:52px 0 28px}
   <div class="container">
     <span class="kicker">Журнал разработки</span>
     <h1>Новости <em>неба</em></h1>
-    <p>Свежая пачка обновлений Crown Sky: война за территорию, лабиринт облаков, нижний мир, объёмный смерч, новые мобы и обновлённое небо.</p>
+    <p>Коротко о главном: два свежих скрина и списки изменений — что нового появилось в Crown Sky.</p>
   </div>
 </section>
 
@@ -168,132 +164,41 @@ footer{background:var(--deep);color:#bcd9f2;padding:52px 0 28px}
   <div class="container">
     <div class="news-list">
 
-      <!-- 1. Смерч -->
-      <article class="news-card reveal" id="tornado">
-        <div class="news-media">
-          <img src="assets/news/tornado.jpg" alt="Объёмный смерч над нижним миром Crown Sky" loading="lazy">
-          <span class="badge-float">Новое в небе</span>
-        </div>
-        <div class="news-body">
-          <div class="news-meta"><span class="chip">25 декабря 2026</span><span class="tag">Стихия</span></div>
-          <h2>Смерч в небе: новая стихия и обломки в воронке</h2>
-          <p>В игре появился новый объёмный смерч. Воронка больше не плоская картинка: у неё две оболочки восходящих потоков, рваный воротник земли у основания, облачный воротник сверху, свет низкого солнца и листовые молнии, пробегающие по стене вихря.</p>
-          <p>Внутри всё по-честному: вихрь затягивает корабль спиралью внутрь или выталкивает наружу, подкручивает нос, бросает в турбулентности и трясёт камеру. У оси иногда проскакивает разряд. Телепортация через вихрь работает как раньше.</p>
-          <ul class="news-points">
-            <li>Две оболочки потоков, земляной и облачный воротники</li>
-            <li>Молнии и разряд по кораблю у оси</li>
-            <li>Затягивание и выталкивание, турбулентность, тряска камеры</li>
-            <li>Работает в паре с нижним миром под облаками</li>
-          </ul>
-          <div class="news-foot">Смерч уже стоит в небе над Мидгейтом — загляни в гости, только держись подальше от оси.</div>
-        </div>
-      </article>
-
-      <!-- 2. Война за территорию -->
+      <!-- 1. Война за территорию -->
       <article class="news-card reveal" id="territory">
         <div class="news-media map">
           <img src="assets/news/territory-map.jpg" alt="Карта семи регионов войны за территорию: Республика и Империя" loading="lazy">
         </div>
         <div class="news-body">
           <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мир</span></div>
-          <h2>Война за территорию: Республика против Империи</h2>
-          <p>Мир <b>TestWorld</b> поделили на <b>7 регионов</b>. Республика начинает из Мидгейта, Империя — из лагеря на востоке. У Республики есть мирная зона в 620 метров, где выключены PvP и вражеские крипы, у Империи — сразу боевые подступы: сторона для тех, кто уже освоился в небе.</p>
-          <p>Каждый регион захватывается по-своему: где-то нужно зачистить мобов, где-то удержать флаг, снести вышки, убить босса-хранителя или пройти комбинацию «вышки → босс → флаг». После захвата регион приносит <b>1 золото в день</b>, а вернуть его обратно можно только после кулдауна.</p>
+          <h2>Война за территорию</h2>
           <ul class="news-points">
-            <li>7 регионов: 1–3 — фронт Республики, 6–7 — Империи, 4–5 — спорная середина</li>
-            <li>Захват: зачистка, флаг, вышки, босс и комбинированный сценарий</li>
-            <li>Крипы обеих сторон, вышки и моб-хранитель возрождается через ~5 минут</li>
-            <li>Пачка до 5 пилотов: общий чат, метки на карте и радаре, свои правила огня</li>
-            <li>Сбитый корабль падает под облако: союзник поднимает в 80 метрах</li>
-            <li>Воскрешение за 5 RL или в городе — без штрафа золотом</li>
+            <li>7 регионов: Республика стартует из Мидгейта, Империя — из южного лагеря</li>
+            <li>Регионы захватывают флагами, вышками, боссами и зачисткой мобов</li>
+            <li>Захваченный регион приносит 1 золото в день</li>
+            <li>Летайте пачками до 5 кораблей: общий чат и метки на карте</li>
+            <li>Сбитого пилота поднимает союзник или город — без штрафа золотом</li>
+            <li>Расписание «Турниров» уже в ArenaHub</li>
           </ul>
-          <figure class="news-inline">
-            <img src="assets/news/territory-front.jpg" alt="Как двигается фронт: старт 0:0 и пример счёта 2:3" loading="lazy">
-            <figcaption>Как двигается фронт: старт 0:0, все регионы нейтральны — и пример счёта 2:3 в пользу Империи.</figcaption>
-          </figure>
-          <div class="news-foot">Расписание «Турниров» уже ждёт в ArenaHub, а HUD и метки регионов видны на карте.</div>
         </div>
       </article>
 
-      <!-- 3. Нижний мир -->
-      <article class="news-card reveal" id="lower-world">
-        <div class="news-media">
-          <img src="assets/news/lower-world.jpg" alt="Полёт над нижним миром: лавовые разломы, руины и облака" loading="lazy">
-        </div>
-        <div class="news-body">
-          <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мир</span></div>
-          <h2>Нижний мир стало видно с высоты</h2>
-          <p>То, что раньше было лишь нижним слоем под облаками, теперь можно разглядеть в деталях. Под облачным ковром — <b>лавовые озёра и разломы</b>, вулканы, ледяные поля с бирюзовыми кристаллами, разрушенные города, крепость, виадуки и дороги.</p>
-          <p>Поверхность собирается из чанков по 800 метров с тремя уровнями детализации, а свет лавы подсвечивает облака снизу. На скриншоте видно, как корабль идёт над раскалёнными разломами, а вдали поднимается стена смерча.</p>
-          <ul class="news-points">
-            <li>6 озёр лавы, 19 сегментов разломов, 5 вулканов и 14 конусов</li>
-            <li>Ледяной биом на севере и руины разрушенных городов</li>
-            <li>Лава больше не выжигает картинку: видны плиты корки и оранжевые каналы</li>
-            <li>Дороги лежат точно по рельефу, без светящихся «лент» в воздухе</li>
-          </ul>
-          <div class="news-foot">Нижний мир уже виден из полёта над облаками — просто опусти взгляд вниз.</div>
-        </div>
-      </article>
-
-      <!-- 4. Бестиарий -->
-      <article class="news-card reveal" id="bestiary">
-        <div class="news-media">
-          <img src="assets/news/widow-family.jpg" alt="Паучья семья на этаже Верхние ходы в Crown Sky" loading="lazy">
-          <span class="badge-float">Бестиарий</span>
-        </div>
-        <div class="news-body">
-          <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мобы</span></div>
-          <h2>Бестиарий «Верхних ходов»: пыльные вдовы, руинные вороны и ещё восемь</h2>
-          <p>Этаж «Верхние ходы» получил полноценный бестиарий из <b>10 мобов</b>. Пыльники катятся по проходам как живые клубни пыли; пыльные вдовы плетут видимую паутину от острова-гнезда к лучам проходов, и при приближении корабля нити начинают дрожать всё сильнее; руинные вороны летают стаями и пикируют на цель.</p>
-          <p>Компанию им составляют камнегрызы, стеклодувы, каменные стражи руин, песчаный буранщик, отступник Бескрылых, печатный служка и Эхо Бескрылых. У стай есть взрослые вожаки и мелкая молодь, часть мобов уязвима после телеграфируемых приёмов, а паутину можно сжечь взрывом.</p>
-          <ul class="news-points">
-            <li>Семья пауков: Паучиха, Паучонок и Паучонок B — с LOD и анимацией</li>
-            <li>Пыльные вдовы, руинные вороны, камнегрызы, стеклодувы</li>
-            <li>Стражи руин, буранщик, отступник, служка и Эхо Бескрылых</li>
-            <li>10 мобов: 6 стай и 4 одиночки со своими ролями</li>
-          </ul>
-          <div class="news-foot">Встретить бестиарий можно на этаже «Верхние ходы» — в «Пыльном пороге» и дальше.</div>
-        </div>
-      </article>
-
-      <!-- 5. Лабиринт облаков -->
-      <article class="news-card reveal" id="labyrinth">
-        <div class="news-media">
-          <img src="assets/news/cloud-labyrinth.jpg" alt="Лабиринт облаков: этаж Верхние ходы, место Пыльный порог" loading="lazy">
-          <span class="badge-float">Лабиринт облаков</span>
-        </div>
-        <div class="news-body">
-          <div class="news-meta"><span class="chip">22 декабря 2026</span><span class="tag">Режим</span></div>
-          <h2>Лабиринт облаков: верхние ходы открыты</h2>
-          <p>В небе у Мидгейта появился вход в лабиринт: <b>три облачных круга-этажа</b>, 18 комнат и 19 глубин по мотивам Aghanim's Labyrinth. Половина комнат — бои, остальные — ловушки, привалы, бонусные и боссовые.</p>
-          <p>Всего <b>5 боссов</b>: у обычных по две фазы, а у финального Аганима — три, с телеграфируемыми ударами по земле. На прохождении даётся 3 жизни (до 6 с бонусами), за зачистку платят золотом, а на привале можно выбрать одно из трёх благословений.</p>
-          <ul class="news-points">
-            <li>Золотой портал ведёт вперёд и открывается после зачистки комнаты</li>
-            <li>Синий портал возвращает назад, к пройденным комнатам</li>
-            <li>За полную зачистку — выбор одного из трёх осколков скипетра</li>
-            <li>Этаж «Верхние ходы»: 6 полян, 5 проходов, печать, тайник и логово босса</li>
-          </ul>
-          <div class="news-foot">Врата входа висят у Мидгейта — ищи кольцо на карте.</div>
-        </div>
-      </article>
-
-      <!-- 6. Небо и Мидгейт -->
+      <!-- 2. Новое небо -->
       <article class="news-card reveal" id="sky">
         <div class="news-media">
-          <img src="assets/news/sky-midgate.jpg" alt="Новое дневное небо и облака над Мидгейтом" loading="lazy">
+          <img src="assets/news/tornado.jpg" alt="Смерч над облаками в обновлённом небе Crown Sky" loading="lazy">
+          <span class="badge-float">Крупное обновление</span>
         </div>
         <div class="news-body">
-          <div class="news-meta"><span class="chip">20 декабря 2026</span><span class="tag">Небо</span></div>
-          <h2>Небо над Мидгейтом: новая палитра и облака</h2>
-          <p>Небо Crown Sky обновилось: в игре — новая палитра дня, высокий купол и облачный ковёр с медленной эволюцией, подсветкой по высоте и растворением у горизонта. Дальность видимости мира синхронизирована с дальностью облаков, а земля внизу снова рисуется в правильных цветах.</p>
-          <p>Вместе с небом обновилась карта: туман войны как в прототипе, воздушные маршруты между землями, пульсирующие точки интереса, метка корабля, мини-карта в HUD и счётчик открытых мест.</p>
+          <div class="news-meta"><span class="chip">25 декабря 2026</span><span class="tag">Обновление</span></div>
+          <h2>Новое небо: лабиринт облаков, нижний мир и смерч</h2>
           <ul class="news-points">
-            <li>Единый купол неба, палитра облаков, тумана и света</li>
-            <li>Медленные часы эволюции облаков и затухание к горизонту</li>
-            <li>Живая карта: маршруты, POI, метки регионов и корабля</li>
-            <li>Мини-карта в HUD и процент открытого мира</li>
+            <li>Лабиринт облаков: 3 этажа, 18 комнат, 5 боссов и финальный Аганим</li>
+            <li>Нижний мир под облаками: лава, разломы, вулканы, льды и руины</li>
+            <li>Новый смерч: затягивает, крутит и бьёт молниями</li>
+            <li>Этаж «Верхние ходы»: 10 новых мобов, включая пыльных вдов и руинных воронов</li>
+            <li>Новое дневное небо, живая карта с туманом войны и мини-карта на экране</li>
           </ul>
-          <div class="news-foot">Полёт над облаками теперь выглядит именно так — проверь сам в бете.</div>
         </div>
       </article>
 
