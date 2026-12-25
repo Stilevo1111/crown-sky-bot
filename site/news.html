@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crown Sky — Новости неба</title>
+<script src="assets/config.js?v=3"></script>
+<script>window.CROWN_SKY_API = window.CROWN_SKY_API || 'https://bot-2bdu.onrender.com';</script>
+<meta name="description" content="Новости разработки Crown Sky: война за территорию, лабиринт облаков, нижний мир, смерч, новые мобы и обновлённое небо.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E👑%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#0a1c33; --navy:#0e2a4a; --ink:#12263f;
+  --sky:#2a9df4; --sky2:#8fe0ff; --cyan:#3ec3ff;
+  --gold:#ffc93c; --gold2:#ff9d2e;
+  --paper:#f4fbff; --white:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:hidden}
+h1,h2,h3,.logo-text{font-family:'Fredoka','Nunito',sans-serif}
+img{max-width:100%;display:block}
+a{color:inherit}
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+
+/* Шапка */
+header{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;background:rgba(10,28,51,.86);backdrop-filter:blur(8px);transition:.3s}
+header.scrolled{background:rgba(10,28,51,.96);box-shadow:0 4px 24px rgba(0,0,0,.25);padding:8px 0}
+.header-in{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.logo-text{font-weight:700;font-size:1.25rem;color:#fff;letter-spacing:.5px}
+.logo-text span{color:var(--gold)}
+nav{display:flex;gap:26px;align-items:center}
+nav a{color:#eaf6ff;text-decoration:none;font-weight:800;font-size:.95rem;opacity:.9;transition:.2s}
+nav a:hover,nav a.active{opacity:1;color:var(--gold)}
+.burger{display:none;background:none;border:0;cursor:pointer;padding:6px}
+.burger span{display:block;width:26px;height:3px;background:#fff;border-radius:2px;margin:5px 0;transition:.3s}
+
+/* Заголовок страницы */
+.news-hero{position:relative;overflow:hidden;padding:132px 0 62px;color:#fff;
+  background:radial-gradient(820px 360px at 82% -20%,rgba(62,195,255,.42),transparent 62%),
+             radial-gradient(620px 300px at 0% 110%,rgba(255,201,60,.18),transparent 60%),
+             linear-gradient(180deg,#0a1c33 0%,#123c6b 100%)}
+.news-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:46px;
+  background:radial-gradient(60px 28px at 10% 100%,var(--paper) 98%,transparent 100%),
+             radial-gradient(90px 34px at 32% 100%,var(--paper) 98%,transparent 100%),
+             radial-gradient(70px 30px at 55% 100%,var(--paper) 98%,transparent 100%),
+             radial-gradient(96px 36px at 78% 100%,var(--paper) 98%,transparent 100%),
+             radial-gradient(64px 28px at 98% 100%,var(--paper) 98%,transparent 100%);
+  pointer-events:none}
+.news-hero .kicker{display:inline-block;background:rgba(255,201,60,.16);border:1px solid rgba(255,201,60,.38);
+  color:var(--gold);font-weight:800;font-size:.78rem;letter-spacing:1.4px;text-transform:uppercase;
+  padding:6px 14px;border-radius:999px;margin-bottom:16px}
+.news-hero h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;letter-spacing:1px;
+  text-shadow:0 4px 0 rgba(0,0,0,.18),0 12px 34px rgba(0,0,0,.3);margin-bottom:14px}
+.news-hero h1 em{font-style:normal;color:var(--gold)}
+.news-hero p{max-width:700px;font-size:clamp(1rem,2.2vw,1.12rem);line-height:1.65;font-weight:700;color:#cfe6fb}
+
+/* Лента новостей */
+.news-wrap{padding:52px 0 76px}
+.news-list{display:flex;flex-direction:column;gap:38px;max-width:920px;margin:0 auto}
+.news-card{background:#fff;border-radius:26px;overflow:hidden;border:1px solid rgba(18,38,63,.07);
+  box-shadow:0 18px 50px rgba(18,38,63,.12)}
+.news-media{position:relative;background:#0e2a4a}
+.news-media img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.news-media.map{background:#fdfcf7}
+.news-media.map img{aspect-ratio:auto;object-fit:contain}
+.news-media .badge-float{position:absolute;left:18px;bottom:18px;background:rgba(10,28,51,.82);
+  color:var(--gold);font-family:'Fredoka',sans-serif;font-weight:600;font-size:.85rem;letter-spacing:.6px;
+  padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px);border:1px solid rgba(255,201,60,.35)}
+.news-body{padding:28px 32px 32px}
+.news-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:linear-gradient(180deg,var(--gold),var(--gold2));color:var(--navy);font-weight:800;
+  font-size:.78rem;padding:5px 13px;border-radius:999px;box-shadow:0 4px 12px rgba(255,157,46,.28)}
+.tag{background:#eaf5ff;color:#1272c9;font-weight:800;font-size:.72rem;letter-spacing:.9px;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px}
+.news-body h2{color:var(--navy);font-size:clamp(1.45rem,3.1vw,1.9rem);line-height:1.2;margin-bottom:14px}
+.news-body p{font-size:1.02rem;line-height:1.72;color:#223b57;margin-bottom:14px}
+.news-body p:last-child{margin-bottom:0}
+.news-body p b{color:var(--navy);font-weight:800}
+.news-points{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px;margin:16px 0 2px}
+.news-points li{position:relative;padding-left:22px;font-size:.95rem;line-height:1.52;font-weight:700;color:#1d3a59}
+.news-points li::before{content:"✦";position:absolute;left:0;top:0;color:var(--gold2)}
+.news-inline{margin:18px 0 4px;border-radius:16px;overflow:hidden;border:1px solid #e1edf8;background:#f7fbff}
+.news-inline img{width:100%;height:auto}
+.news-inline figcaption{padding:10px 14px;font-size:.82rem;font-weight:700;color:#55708c}
+.news-foot{margin-top:16px;padding-top:14px;border-top:1px dashed #d7e6f4;font-size:.82rem;font-weight:700;color:#6a85a0}
+
+/* Призыв */
+.news-cta{margin:54px auto 0;max-width:920px;border-radius:26px;padding:34px 36px;
+  background:radial-gradient(500px 220px at 100% 0%,rgba(62,195,255,.3),transparent 60%),linear-gradient(160deg,#164a7a,#0a1c33);
+  color:#eaf6ff;display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  box-shadow:0 22px 54px rgba(10,28,51,.28)}
+.news-cta h2{font-size:clamp(1.5rem,3.4vw,2rem);margin-bottom:8px}
+.news-cta p{max-width:520px;line-height:1.65;font-weight:700;color:#cfe6fb}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn-gold{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  color:var(--navy);font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.02rem;text-decoration:none;
+  padding:13px 24px;border-radius:14px;transition:.25s;box-shadow:0 10px 24px rgba(255,157,46,.4)}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(255,157,46,.55)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.02rem;padding:13px 24px;border-radius:14px;
+  border:2px solid rgba(255,255,255,.28);transition:.25s}
+.btn-ghost:hover{transform:translateY(-3px);border-color:var(--gold);color:var(--gold)}
+
+/* Футер */
+footer{background:var(--deep);color:#bcd9f2;padding:52px 0 28px}
+.foot-grid{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:34px}
+.foot-brand{max-width:300px}
+.foot-brand p{font-size:.9rem;line-height:1.6;opacity:.75;margin-top:12px}
+.foot-col h4{font-family:'Fredoka',sans-serif;color:#fff;font-size:1rem;margin-bottom:14px;letter-spacing:.5px}
+.foot-col a{display:block;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:10px;opacity:.8;transition:.2s}
+.foot-col a:hover{opacity:1;color:var(--gold)}
+.legal{border-top:1px solid rgba(255,255,255,.12);padding-top:22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.82rem;opacity:.65}
+
+/* Появление карточек */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .burger{display:block}
+  nav{position:absolute;top:100%;right:16px;flex-direction:column;background:var(--deep);border-radius:16px;
+    padding:20px 28px;gap:16px;box-shadow:0 18px 44px rgba(0,0,0,.4);display:none}
+  nav.open{display:flex}
+  .news-points{grid-template-columns:1fr}
+  .news-body{padding:22px 20px 24px}
+  .news-cta{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== ШАПКА ===== -->
+<header id="header">
+  <div class="container header-in">
+    <a class="logo" href="index.html" aria-label="Crown Sky — на главную">
+      <svg viewBox="0 0 64 64"><path d="M8 44 L4 16 L20 28 L32 8 L44 28 L60 16 L56 44 Z" fill="#ffc93c" stroke="#0e2a4a" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="46" width="48" height="8" rx="3" fill="#ff9d2e" stroke="#0e2a4a" stroke-width="3"/><circle cx="32" cy="34" r="4" fill="#2a9df4" stroke="#0e2a4a" stroke-width="2"/></svg>
+      <span class="logo-text">CROWN <span>SKY</span></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    <nav id="nav">
+      <a href="index.html#about">Об игре</a>
+      <a href="index.html#screens">Скриншоты</a>
+      <a href="news.html" class="active">Новости</a>
+      <a href="https://seredin999.onrender.com/#projects" target="_blank" rel="noopener">Мои проекты</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== ЗАГОЛОВОК ===== -->
+<section class="news-hero">
+  <div class="container">
+    <span class="kicker">Журнал разработки</span>
+    <h1>Новости <em>неба</em></h1>
+    <p>Свежая пачка обновлений Crown Sky: война за территорию, лабиринт облаков, нижний мир, объёмный смерч, новые мобы и обновлённое небо.</p>
+  </div>
+</section>
+
+<main class="news-wrap">
+  <div class="container">
+    <div class="news-list">
+
+      <!-- 1. Смерч -->
+      <article class="news-card reveal" id="tornado">
+        <div class="news-media">
+          <img src="assets/news/tornado.jpg" alt="Объёмный смерч над нижним миром Crown Sky" loading="lazy">
+          <span class="badge-float">Новое в небе</span>
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">25 декабря 2026</span><span class="tag">Стихия</span></div>
+          <h2>Смерч в небе: новая стихия и обломки в воронке</h2>
+          <p>В игре появился новый объёмный смерч. Воронка больше не плоская картинка: у неё две оболочки восходящих потоков, рваный воротник земли у основания, облачный воротник сверху, свет низкого солнца и листовые молнии, пробегающие по стене вихря.</p>
+          <p>Внутри всё по-честному: вихрь затягивает корабль спиралью внутрь или выталкивает наружу, подкручивает нос, бросает в турбулентности и трясёт камеру. У оси иногда проскакивает разряд. Телепортация через вихрь работает как раньше.</p>
+          <ul class="news-points">
+            <li>Две оболочки потоков, земляной и облачный воротники</li>
+            <li>Молнии и разряд по кораблю у оси</li>
+            <li>Затягивание и выталкивание, турбулентность, тряска камеры</li>
+            <li>Работает в паре с нижним миром под облаками</li>
+          </ul>
+          <div class="news-foot">Смерч уже стоит в небе над Мидгейтом — загляни в гости, только держись подальше от оси.</div>
+        </div>
+      </article>
+
+      <!-- 2. Война за территорию -->
+      <article class="news-card reveal" id="territory">
+        <div class="news-media map">
+          <img src="assets/news/territory-map.jpg" alt="Карта семи регионов войны за территорию: Республика и Империя" loading="lazy">
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мир</span></div>
+          <h2>Война за территорию: Республика против Империи</h2>
+          <p>Мир <b>TestWorld</b> поделили на <b>7 регионов</b>. Республика начинает из Мидгейта, Империя — из лагеря на востоке. У Республики есть мирная зона в 620 метров, где выключены PvP и вражеские крипы, у Империи — сразу боевые подступы: сторона для тех, кто уже освоился в небе.</p>
+          <p>Каждый регион захватывается по-своему: где-то нужно зачистить мобов, где-то удержать флаг, снести вышки, убить босса-хранителя или пройти комбинацию «вышки → босс → флаг». После захвата регион приносит <b>1 золото в день</b>, а вернуть его обратно можно только после кулдауна.</p>
+          <ul class="news-points">
+            <li>7 регионов: 1–3 — фронт Республики, 6–7 — Империи, 4–5 — спорная середина</li>
+            <li>Захват: зачистка, флаг, вышки, босс и комбинированный сценарий</li>
+            <li>Крипы обеих сторон, вышки и моб-хранитель возрождается через ~5 минут</li>
+            <li>Пачка до 5 пилотов: общий чат, метки на карте и радаре, свои правила огня</li>
+            <li>Сбитый корабль падает под облако: союзник поднимает в 80 метрах</li>
+            <li>Воскрешение за 5 RL или в городе — без штрафа золотом</li>
+          </ul>
+          <figure class="news-inline">
+            <img src="assets/news/territory-front.jpg" alt="Как двигается фронт: старт 0:0 и пример счёта 2:3" loading="lazy">
+            <figcaption>Как двигается фронт: старт 0:0, все регионы нейтральны — и пример счёта 2:3 в пользу Империи.</figcaption>
+          </figure>
+          <div class="news-foot">Расписание «Турниров» уже ждёт в ArenaHub, а HUD и метки регионов видны на карте.</div>
+        </div>
+      </article>
+
+      <!-- 3. Нижний мир -->
+      <article class="news-card reveal" id="lower-world">
+        <div class="news-media">
+          <img src="assets/news/lower-world.jpg" alt="Полёт над нижним миром: лавовые разломы, руины и облака" loading="lazy">
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мир</span></div>
+          <h2>Нижний мир стало видно с высоты</h2>
+          <p>То, что раньше было лишь нижним слоем под облаками, теперь можно разглядеть в деталях. Под облачным ковром — <b>лавовые озёра и разломы</b>, вулканы, ледяные поля с бирюзовыми кристаллами, разрушенные города, крепость, виадуки и дороги.</p>
+          <p>Поверхность собирается из чанков по 800 метров с тремя уровнями детализации, а свет лавы подсвечивает облака снизу. На скриншоте видно, как корабль идёт над раскалёнными разломами, а вдали поднимается стена смерча.</p>
+          <ul class="news-points">
+            <li>6 озёр лавы, 19 сегментов разломов, 5 вулканов и 14 конусов</li>
+            <li>Ледяной биом на севере и руины разрушенных городов</li>
+            <li>Лава больше не выжигает картинку: видны плиты корки и оранжевые каналы</li>
+            <li>Дороги лежат точно по рельефу, без светящихся «лент» в воздухе</li>
+          </ul>
+          <div class="news-foot">Нижний мир уже виден из полёта над облаками — просто опусти взгляд вниз.</div>
+        </div>
+      </article>
+
+      <!-- 4. Бестиарий -->
+      <article class="news-card reveal" id="bestiary">
+        <div class="news-media">
+          <img src="assets/news/widow-family.jpg" alt="Паучья семья на этаже Верхние ходы в Crown Sky" loading="lazy">
+          <span class="badge-float">Бестиарий</span>
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">24 декабря 2026</span><span class="tag">Мобы</span></div>
+          <h2>Бестиарий «Верхних ходов»: пыльные вдовы, руинные вороны и ещё восемь</h2>
+          <p>Этаж «Верхние ходы» получил полноценный бестиарий из <b>10 мобов</b>. Пыльники катятся по проходам как живые клубни пыли; пыльные вдовы плетут видимую паутину от острова-гнезда к лучам проходов, и при приближении корабля нити начинают дрожать всё сильнее; руинные вороны летают стаями и пикируют на цель.</p>
+          <p>Компанию им составляют камнегрызы, стеклодувы, каменные стражи руин, песчаный буранщик, отступник Бескрылых, печатный служка и Эхо Бескрылых. У стай есть взрослые вожаки и мелкая молодь, часть мобов уязвима после телеграфируемых приёмов, а паутину можно сжечь взрывом.</p>
+          <ul class="news-points">
+            <li>Семья пауков: Паучиха, Паучонок и Паучонок B — с LOD и анимацией</li>
+            <li>Пыльные вдовы, руинные вороны, камнегрызы, стеклодувы</li>
+            <li>Стражи руин, буранщик, отступник, служка и Эхо Бескрылых</li>
+            <li>10 мобов: 6 стай и 4 одиночки со своими ролями</li>
+          </ul>
+          <div class="news-foot">Встретить бестиарий можно на этаже «Верхние ходы» — в «Пыльном пороге» и дальше.</div>
+        </div>
+      </article>
+
+      <!-- 5. Лабиринт облаков -->
+      <article class="news-card reveal" id="labyrinth">
+        <div class="news-media">
+          <img src="assets/news/cloud-labyrinth.jpg" alt="Лабиринт облаков: этаж Верхние ходы, место Пыльный порог" loading="lazy">
+          <span class="badge-float">Лабиринт облаков</span>
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">22 декабря 2026</span><span class="tag">Режим</span></div>
+          <h2>Лабиринт облаков: верхние ходы открыты</h2>
+          <p>В небе у Мидгейта появился вход в лабиринт: <b>три облачных круга-этажа</b>, 18 комнат и 19 глубин по мотивам Aghanim's Labyrinth. Половина комнат — бои, остальные — ловушки, привалы, бонусные и боссовые.</p>
+          <p>Всего <b>5 боссов</b>: у обычных по две фазы, а у финального Аганима — три, с телеграфируемыми ударами по земле. На прохождении даётся 3 жизни (до 6 с бонусами), за зачистку платят золотом, а на привале можно выбрать одно из трёх благословений.</p>
+          <ul class="news-points">
+            <li>Золотой портал ведёт вперёд и открывается после зачистки комнаты</li>
+            <li>Синий портал возвращает назад, к пройденным комнатам</li>
+            <li>За полную зачистку — выбор одного из трёх осколков скипетра</li>
+            <li>Этаж «Верхние ходы»: 6 полян, 5 проходов, печать, тайник и логово босса</li>
+          </ul>
+          <div class="news-foot">Врата входа висят у Мидгейта — ищи кольцо на карте.</div>
+        </div>
+      </article>
+
+      <!-- 6. Небо и Мидгейт -->
+      <article class="news-card reveal" id="sky">
+        <div class="news-media">
+          <img src="assets/news/sky-midgate.jpg" alt="Новое дневное небо и облака над Мидгейтом" loading="lazy">
+        </div>
+        <div class="news-body">
+          <div class="news-meta"><span class="chip">20 декабря 2026</span><span class="tag">Небо</span></div>
+          <h2>Небо над Мидгейтом: новая палитра и облака</h2>
+          <p>Небо Crown Sky обновилось: в игре — новая палитра дня, высокий купол и облачный ковёр с медленной эволюцией, подсветкой по высоте и растворением у горизонта. Дальность видимости мира синхронизирована с дальностью облаков, а земля внизу снова рисуется в правильных цветах.</p>
+          <p>Вместе с небом обновилась карта: туман войны как в прототипе, воздушные маршруты между землями, пульсирующие точки интереса, метка корабля, мини-карта в HUD и счётчик открытых мест.</p>
+          <ul class="news-points">
+            <li>Единый купол неба, палитра облаков, тумана и света</li>
+            <li>Медленные часы эволюции облаков и затухание к горизонту</li>
+            <li>Живая карта: маршруты, POI, метки регионов и корабля</li>
+            <li>Мини-карта в HUD и процент открытого мира</li>
+          </ul>
+          <div class="news-foot">Полёт над облаками теперь выглядит именно так — проверь сам в бете.</div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="news-cta reveal">
+      <div>
+        <h2>Хочешь увидеть всё сам?</h2>
+        <p>Займи место в небесном зале, получи билет и следи за новостями в Telegram-боте и Mini App.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn-gold" href="https://t.me/crown_sky_bot?start=register" target="_blank" rel="noopener">🚀 Занять место</a>
+        <a class="btn-ghost" href="webapp.html">📄 Открыть приложение</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== ФУТЕР ===== -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="index.html">
+          <svg viewBox="0 0 64 64"><path d="M8 44 L4 16 L20 28 L32 8 L44 28 L60 16 L56 44 Z" fill="#ffc93c" stroke="#0e2a4a" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="46" width="48" height="8" rx="3" fill="#ff9d2e" stroke="#0e2a4a" stroke-width="3"/></svg>
+          <span class="logo-text">CROWN <span>SKY</span></span>
+        </a>
+        <p>Командные сражения в небесах. Собирай экипаж, лови ветер и забирай корону.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Навигация</h4>
+        <a href="index.html#about">Об игре</a>
+        <a href="index.html#screens">Скриншоты</a>
+        <a href="news.html">Новости</a>
+        <a href="index.html#cinema">Билеты</a>
+      </div>
+      <div class="foot-col">
+        <h4>Игра</h4>
+        <a href="https://t.me/crown_sky_bot" target="_blank" rel="noopener">Telegram-бот</a>
+        <a href="webapp.html">Mini App</a>
+        <a href="https://seredin999.onrender.com/#projects" target="_blank" rel="noopener">Мои проекты</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© <span id="year"></span> Crown Sky Team. Все права защищены.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var header = document.getElementById('header');
+  var burger = document.getElementById('burger');
+  var nav = document.getElementById('nav');
+  burger.addEventListener('click', function(){ nav.classList.toggle('open'); });
+  nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ nav.classList.remove('open'); }); });
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 20); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  document.getElementById('year').textContent = new Date().getFullYear();
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('visible'); });
+  }
+})();
+</script>
+</body>
+</html>

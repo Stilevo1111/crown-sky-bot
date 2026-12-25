@@ -59,6 +59,8 @@
     .news-item:last-child{border-bottom:0}
     .news-item b{display:block;color:var(--gold);margin-bottom:4px}
     .news-item span{font-size:.86rem;opacity:.8;line-height:1.45}
+    .news-item .news-photo{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;
+      margin:6px 0 8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
     .hint{text-align:center;font-size:.78rem;opacity:.6;margin-top:18px}
     .seat-map{display:grid;gap:4px;width:100%;overflow:hidden;padding:4px 0}
     .seat-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:center;width:100%}
@@ -530,9 +532,13 @@
         const res = await fetch(API + '/api/news');
         const data = await res.json();
         if (!data.ok || !data.items.length) { box.innerHTML = '<div class="muted">Новостей пока нет.</div>'; return; }
-        box.innerHTML = data.items.map(n =>
-          '<div class="news-item"><b>' + escapeHtml(n.title) + '</b><span>' + escapeHtml(n.body) + '</span></div>'
-        ).join('');
+        box.innerHTML = data.items.map(n => {
+          const photo = n.photo_url
+            ? '<img class="news-photo" src="' + escapeHtml(n.photo_url) + '" alt="' + escapeHtml(n.title) + '" loading="lazy">'
+            : '';
+          return '<div class="news-item"><b>' + escapeHtml(n.title) + '</b>' + photo +
+            '<span>' + escapeHtml(n.body) + '</span></div>';
+        }).join('');
       } catch (err) {
         box.innerHTML = '<div class="muted">Не удалось загрузить новости.</div>';
       }

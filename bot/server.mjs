@@ -3,7 +3,7 @@ import express from 'express';
 import { Bot, InlineKeyboard } from 'grammy';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import {
   runSchema,
   invalidateCache,
@@ -282,20 +282,53 @@ function noRightsText(ctx) {
     'Добавьте его в переменную <code>ADMIN_IDS</code> на Render или отправьте /connect в группе, где вы администратор.';
 }
 
+function cleanNewsPhoto(value) {
+  const link = String(value || '').trim();
+  if (!link) return null;
+  if (/^https?:\/\//i.test(link)) return link;
+  if (/^\/assets\/[\w./-]+$/i.test(link)) return link;
+  return null;
+}
+
+// Фото из Telegram для новости: file_id → файл на диске → сайт-относительный URL.
+async function saveNewsPhoto(fileId) {
+  const file = await bot.api.getFile(fileId);
+  if (!file?.file_path) throw new Error('Telegram не вернул file_path');
+  const res = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${file.file_path}`);
+  if (!res.ok) throw new Error(`Не удалось скачать фото (${res.status})`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const ext = (file.file_path.match(/\.(png|webp|jpe?g)$/i)?.[1] || 'jpg').toLowerCase().replace('jpeg', 'jpg');
+  const dir = resolve(publicDir, 'assets', 'news');
+  await mkdir(dir, { recursive: true });
+  const name = `upload-${Date.now()}.${ext}`;
+  await writeFile(resolve(dir, name), buf);
+  return `/assets/news/${name}`;
+}
+
+// /news_add Заголовок | Текст [| /assets/news/фото.jpg]
+async function createNews(ctx, raw, attachedPhoto = null) {
+  const parts = String(raw || '').split('|');
+  const title = (parts[0] || '').trim();
+  const body = (parts[1] || '').trim();
+  if (!title || !body) {
+    await ctx.reply(
+      'Формат: /news_add Заголовок | Текст новости | /assets/news/фото.jpg\n' +
+      'Фото можно не указывать или прикрепить картинку к команде — она сохранится сама.'
+    );
+    return;
+  }
+  const photo = cleanNewsPhoto(parts[2]) || attachedPhoto || null;
+  await addNews(title, body, photo);
+  invalidateCache();
+  await ctx.reply(photo ? '✅ Новость с картинкой опубликована.' : '✅ Новость опубликована.');
+}
+
 bot.command('news_add', async ctx => {
   if (!await canPost(ctx)) {
-    await ctx.reply('⛔ Недостаточно прав.');
+    await ctx.reply(noRightsText(ctx), { parse_mode: 'HTML' });
     return;
   }
-  const raw = String(ctx.match || '').trim();
-  const [title, ...rest] = raw.split('|');
-  if (!title || !rest.length) {
-    await ctx.reply('Формат: /news_add Заголовок | Текст новости');
-    return;
-  }
-  await addNews(title.trim(), rest.join('|').trim());
-  invalidateCache();
-  await ctx.reply('✅ Новость опубликована.');
+  await createNews(ctx, ctx.match);
 });
 
 bot.command('invite', async ctx => {
@@ -402,9 +435,24 @@ bot.command('post', async ctx => {
   await publishPost(ctx, text, photoFromMessage(ctx.msg));
 });
 
-// Фото с подписью «/post Текст» (в т.ч. /post@crown_sky_bot)
+// Фото с подписью «/post Текст» или «/news_add Заголовок | Текст» (в т.ч. с @crown_sky_bot)
 bot.on('message:photo', async ctx => {
   const caption = String(ctx.msg?.caption || '').trim();
+  if (/^\/(?:post|news_add)(?:@\w+)?\b/i.test(caption) && !await canPost(ctx)) {
+    await ctx.reply(noRightsText(ctx), { parse_mode: 'HTML' });
+    return;
+  }
+  if (/^\/news_add(?:@\w+)?\b/i.test(caption)) {
+    const raw = caption.replace(/^\/news_add(?:@\w+)?\s*/i, '').trim();
+    let photoUrl = null;
+    try {
+      photoUrl = await saveNewsPhoto(photoFromMessage(ctx.msg));
+    } catch (err) {
+      console.warn('⚠️ Не удалось сохранить фото новости:', err?.message);
+    }
+    await createNews(ctx, raw, photoUrl);
+    return;
+  }
   if (!/^\/post(?:@\w+)?\b/i.test(caption)) return;
   const text = caption.replace(/^\/post(?:@\w+)?\s*/i, '').trim();
   await publishPost(ctx, text, photoFromMessage(ctx.msg));
