@@ -590,6 +590,55 @@ app.get('/api/news', async (_req, res) => {
   }
 });
 
+// Публикация поста из API (для нейросетей/скриптов): всегда с кнопками записи в бету.
+// Авторизация: заголовок X-Post-Secret или Authorization: Bearer <WEBHOOK_SECRET>.
+app.post('/api/post', async (req, res) => {
+  try {
+    const secret = process.env.POST_API_SECRET || WEBHOOK_SECRET;
+    const provided = req.get('x-post-secret') ||
+      String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    if (!secret || provided !== secret) {
+      return res.status(401).json({ ok: false, error: 'unauthorized' });
+    }
+    const rawText = String(req.body?.text || '').trim();
+    let photo = req.body?.photo ? String(req.body.photo).trim().slice(0, 2048) : null;
+    if (photo && photo.startsWith('/')) photo = `${PUBLIC_URL}${photo}`;
+    if (!rawText && !photo) return res.status(400).json({ ok: false, error: 'empty_post' });
+    const safeText = escapeHtml(rawText.slice(0, photo ? 1024 : 4096));
+
+    const targets = [...adminRecipients()];
+    const targetGroup = await getTargetGroup();
+    if (targetGroup) targets.push(targetGroup);
+    if (req.body?.broadcast) {
+      for (const subscriber of await getSubscribers()) {
+        if (subscriber.telegram_id) targets.push(subscriber.telegram_id);
+      }
+    }
+
+    const results = [];
+    const seen = new Set();
+    for (const chatId of targets) {
+      const key = String(chatId);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      try {
+        const messageId = await sendPost(chatId, safeText, photo);
+        results.push({ chat_id: key, ok: true, message_id: messageId });
+      } catch (err) {
+        results.push({
+          chat_id: key,
+          ok: false,
+          error: err?.description || err?.message || 'send_failed'
+        });
+      }
+    }
+    res.json({ ok: true, results });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ ok: false });
+  }
+});
+
 // Бесконечная лента залов: frontend просит создать очередные залы при скролле
 app.get('/api/halls', async (req, res) => {
   try {
